@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { SeasonChampion } from '../types';
 import { fetchSeasonChampions, fetchTeams, TeamRecord } from '../api/f1dleApi';
 import { useLanguage } from '../i18n/LanguageContext';
-import { Lightbulb, SkipForward, CheckCircle, RotateCcw, Building2, XCircle } from 'lucide-react';
+import { Lightbulb, SkipForward, CheckCircle, RotateCcw, Building2, Trophy, XCircle } from 'lucide-react';
 import {
     Badge,
     Button,
@@ -274,7 +274,7 @@ export const ConstructorGrid = () => {
 
     return (
         <PageShell width="md">
-            <PageHeader title={t.constructorGrid.title} subtitle={t.constructorGrid.mode} />
+            <PageHeader title={t.welcome.constructorGridTitle} subtitle={t.constructorGrid.title} />
 
             {isLoading ? (
                 <LoadingState label={t.constructorGrid.loading} />
@@ -367,7 +367,7 @@ export const ConstructorGrid = () => {
                         {isGameComplete ? (
                             <Card padding="lg">
                                 <WinPanel
-                                    icon="🏆"
+                                    icon={<Trophy className="h-7 w-7 text-success" />}
                                     title={t.constructorGrid.gameComplete}
                                     description={t.constructorGrid.gameCompleteDescription}
                                     stats={
@@ -398,11 +398,11 @@ export const ConstructorGrid = () => {
                             /* Current year panel */
                             <Card className="relative z-10">
                                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                                    <div>
-                                        <p className="text-caption font-medium uppercase tracking-wide text-tertiary">
+                                    <div className="border-l-4 border-accent pl-3">
+                                        <p className="text-caption font-semibold uppercase tracking-wide text-secondary">
                                             {t.constructorGrid.currentYear}
                                         </p>
-                                        <p className="mt-1 text-title1 text-foreground">{currentChampion.year}</p>
+                                        <p className="font-paddock text-4xl font-bold tabular-nums text-foreground">{currentChampion.year}</p>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Button variant="secondary" size="sm" onClick={handleHint}>
@@ -416,7 +416,7 @@ export const ConstructorGrid = () => {
                                     </div>
                                 </div>
 
-                                <form onSubmit={onSubmit} className="space-y-4">
+                                <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                                     <SearchField
                                         suggestions={suggestions}
                                         onSuggestionsFetchRequested={onSuggestionsFetchRequested}
@@ -427,11 +427,9 @@ export const ConstructorGrid = () => {
                                         inputProps={inputProps}
                                     />
 
-                                    <div className="flex justify-center">
-                                        <Button type="submit" disabled={isGameComplete}>
-                                            {t.common.guess}
-                                        </Button>
-                                    </div>
+                                    <Button type="submit" disabled={isGameComplete}>
+                                        {t.common.guess}
+                                    </Button>
                                 </form>
 
                                 {notice && (
@@ -465,7 +463,7 @@ export const ConstructorGrid = () => {
                                             )}
                                         >
                                             <div className="flex min-w-0 items-center gap-3">
-                                                <span className="text-footnote font-semibold text-secondary">{year}</span>
+                                                <span className="font-paddock text-lg font-bold tabular-nums text-foreground">{year}</span>
                                                 {champion && (
                                                     <span className="truncate text-footnote text-foreground">
                                                         {champion.constructor}

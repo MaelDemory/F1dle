@@ -12,7 +12,7 @@ export const LoadingState = ({ label, className }: LoadingStateProps) => (
             {[0, 1, 2, 3, 4].map((i) => (
                 <span
                     key={i}
-                    className="h-2.5 w-2.5 animate-pulse rounded-full bg-tertiary"
+                    className="h-2.5 w-2.5 -skew-x-[18deg] animate-pulse rounded-sm bg-accent motion-reduce:animate-none"
                     style={{ animationDelay: `${i * 120}ms` }}
                 />
             ))}

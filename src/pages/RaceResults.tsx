@@ -7,7 +7,7 @@ import { Trophy, MapPin, Calendar, ChevronDown, Flag } from 'lucide-react';
 import { Badge, Card, ErrorState, LoadingState, PageHeader, PageShell, StatCard } from '../components/ui';
 import { spring } from '../lib/motion';
 
-const CURRENT_YEAR = 2024;
+const CURRENT_YEAR = new Date().getFullYear();
 const MIN_YEAR = 1950;
 
 const years = Array.from({ length: CURRENT_YEAR - MIN_YEAR + 1 }, (_, i) => CURRENT_YEAR - i);
@@ -21,7 +21,7 @@ const formatDate = (dateStr: string, language: string) => {
     });
 };
 
-const headerCellClasses = 'pb-2.5 pr-3 text-caption font-medium uppercase tracking-wide text-tertiary';
+const headerCellClasses = 'pb-2.5 pr-3 text-caption font-semibold uppercase tracking-wide text-secondary';
 
 const getPodiumTone = (position: string): 'success' | 'neutral' | 'warning' | null => {
     if (position === '1') return 'success';
@@ -72,10 +72,10 @@ const RaceResults = () => {
             <PageHeader title={t.results.title} subtitle={t.results.subtitle} />
 
             {/* Year selector */}
-            <div className="mb-6 flex items-center justify-center gap-3">
+            <div className="mb-5 flex items-center gap-3">
                 <label
                     htmlFor="year-select"
-                    className="text-caption font-medium uppercase tracking-wide text-tertiary"
+                    className="text-caption font-semibold uppercase tracking-wide text-secondary"
                 >
                     {t.results.selectYear}
                 </label>
@@ -83,7 +83,7 @@ const RaceResults = () => {
                     id="year-select"
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(Number(e.target.value))}
-                    className="rounded-md border border-border bg-surface px-3 py-2 text-footnote font-semibold text-foreground outline-none transition focus:border-accent/60 focus:ring-4 focus:ring-accent/10"
+                    className="rounded-md border border-border bg-surface px-3 py-2 font-paddock text-lg font-bold text-foreground outline-none transition focus:border-accent/60 focus:ring-4 focus:ring-accent/10"
                 >
                     {years.map((year) => (
                         <option key={year} value={year}>
@@ -104,7 +104,7 @@ const RaceResults = () => {
             ) : (
                 <div className="space-y-5">
                     {/* Stats row */}
-                    <section className="grid gap-3 sm:grid-cols-3">
+                    <section className="grid grid-cols-3 gap-2 sm:gap-3">
                         <StatCard icon={<Flag className="h-4 w-4" />} label={t.results.totalRaces} value={races.length} />
                         <StatCard icon={<Trophy className="h-4 w-4" />} label={t.results.differentWinners} value={uniqueWinners} tone="accent" />
                         <StatCard icon={<MapPin className="h-4 w-4" />} label={t.results.circuits} value={uniqueCircuits} />
@@ -117,22 +117,22 @@ const RaceResults = () => {
                             const winner = race.Results[0];
 
                             return (
-                                <Card key={race.round} padding="none" className="overflow-hidden">
+                                <Card key={race.round} padding="none" className={`overflow-hidden transition-colors hover:border-accent ${isExpanded ? 'border-accent' : ''}`}>
                                     {/* Collapsed header */}
                                     <button
                                         type="button"
                                         onClick={() => toggleRound(race.round)}
                                         aria-expanded={isExpanded}
-                                        className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-surface-raised/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 sm:p-5"
+                                        className="flex w-full items-center gap-3 px-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:gap-4 sm:px-5 sm:py-4"
                                     >
-                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface-raised">
-                                            <span className="text-caption font-semibold text-secondary">
+                                        <div className="paddock-icon shrink-0">
+                                            <span className="skew-x-[13deg] font-paddock text-lg font-bold">
                                                 R{race.round}
                                             </span>
                                         </div>
 
                                         <div className="min-w-0 flex-1">
-                                            <h2 className="text-callout font-semibold text-foreground">
+                                            <h2 className="text-title3 text-foreground">
                                                 {race.raceName}
                                             </h2>
                                             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-footnote text-secondary">
@@ -158,7 +158,7 @@ const RaceResults = () => {
                                         <motion.span
                                             animate={{ rotate: isExpanded ? 180 : 0 }}
                                             transition={spring}
-                                            className="shrink-0 text-tertiary"
+                                            className="shrink-0 text-accent"
                                         >
                                             <ChevronDown className="h-5 w-5" aria-hidden="true" />
                                         </motion.span>
@@ -175,10 +175,10 @@ const RaceResults = () => {
                                                 transition={spring}
                                                 className="overflow-hidden"
                                             >
-                                                <div className="border-t border-border px-4 pb-4 sm:px-5 sm:pb-5">
-                                                    <div className="mt-4 overflow-x-auto">
-                                                        <table className="w-full text-left">
-                                                            <thead>
+                                                <div className="px-3 pb-3 sm:px-5 sm:pb-4">
+                                                    <div className="overflow-x-auto">
+                                                        <table className="w-full text-left tabular-nums">
+                                                            <thead className="border-b-2 border-foreground">
                                                                 <tr>
                                                                     <th className={headerCellClasses}>{t.results.position}</th>
                                                                     <th className={headerCellClasses}>{t.results.driver}</th>
@@ -187,7 +187,7 @@ const RaceResults = () => {
                                                                     <th className={`hidden md:table-cell ${headerCellClasses}`}>{t.results.laps}</th>
                                                                     <th className={headerCellClasses}>{t.results.time}/{t.results.status}</th>
                                                                     <th className={`hidden sm:table-cell ${headerCellClasses}`}>{t.results.fastestLap}</th>
-                                                                    <th className="pb-2.5 text-right text-caption font-medium uppercase tracking-wide text-tertiary">
+                                                                    <th className="pb-2.5 text-right text-caption font-semibold uppercase tracking-wide text-secondary">
                                                                         {t.results.points}
                                                                     </th>
                                                                 </tr>
@@ -206,7 +206,7 @@ const RaceResults = () => {
                                                                                 {podiumTone ? (
                                                                                     <Badge tone={podiumTone}>{result.positionText}</Badge>
                                                                                 ) : (
-                                                                                    <span className="text-footnote font-medium text-tertiary">
+                                                                                    <span className="text-footnote font-medium text-secondary">
                                                                                         {result.positionText}
                                                                                     </span>
                                                                                 )}
@@ -237,7 +237,7 @@ const RaceResults = () => {
                                                                                         {result.FastestLap.Time.time}
                                                                                     </span>
                                                                                 ) : (
-                                                                                    <span className="text-footnote text-tertiary">—</span>
+                                                                                    <span className="text-footnote text-secondary">—</span>
                                                                                 )}
                                                                             </td>
                                                                             <td className="py-2.5 text-right">

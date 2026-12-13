@@ -12,15 +12,15 @@
   :root {
     color-scheme: light;
 
-    --background: 240 10% 97%;
+    --background: 220 11% 95%;
     --surface: 0 0% 100%;
     --surface-raised: 0 0% 100%;
     --foreground: 240 6% 10%;
     --text-secondary: 240 4% 40%;
-    --text-tertiary: 240 4% 55%;
+    --text-tertiary: 240 4% 43%;
     --border: 240 6% 86%;
 
-    --accent: 358 92% 43%;
+    --accent: 5 90% 45%;
     --accent-foreground: 0 0% 100%;
     --success: 152 60% 32%;
     --warning: 35 90% 40%;
@@ -52,9 +52,9 @@
     --dark-surface-raised: 240 5% 13%;
     --dark-foreground: 0 0% 98%;
     --dark-text-secondary: 240 5% 65%;
-    --dark-text-tertiary: 240 5% 48%;
+    --dark-text-tertiary: 240 5% 64%;
     --dark-border: 240 5% 20%;
-    --dark-accent: 358 92% 55%;
+    --dark-accent: 5 85% 47%;
     --dark-accent-foreground: 0 0% 100%;
     --dark-success: 152 55% 45%;
     --dark-warning: 40 95% 55%;
@@ -206,6 +206,56 @@ code {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
+.paddock-nav {
+  @apply relative flex h-full items-center gap-2 hover:text-[#ff998b];
+}
+
+.paddock-nav[aria-current]::after {
+  content: '';
+  @apply absolute inset-x-0 bottom-0 h-1 -skew-x-[30deg] bg-[#ff3825];
+}
+
+.paddock-heading,
+.paddock-mode h3,
+.text-title1,
+.text-title2,
+.text-title3 {
+  @apply font-paddock font-bold tracking-normal;
+  line-height: 1.1;
+}
+
+.paddock-heading {
+  @apply flex items-center gap-3.5;
+}
+
+.paddock-heading::before {
+  content: '';
+  flex: 0 0 15px;
+  height: 19px;
+  margin-left: 4px;
+  transform: skewX(-24deg);
+  background: linear-gradient(90deg, hsl(var(--accent)) 40%, transparent 40% 60%, hsl(var(--accent)) 60%);
+}
+
+.paddock-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: hsl(var(--border));
+}
+
+.paddock-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 33px;
+  margin-left: 2px;
+  border-radius: 5px;
+  background: hsl(var(--accent));
+  color: white;
+  transform: skewX(-13deg);
+}
+
 /* react-autosuggest — the input and popover are styled globally by contract */
 .react-autosuggest__container {
   position: relative;
@@ -218,8 +268,12 @@ code {
   background: hsl(var(--surface));
   color: hsl(var(--foreground));
   padding: 0.875rem 1rem 0.875rem 2.75rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.react-autosuggest__input::placeholder {
+  color: hsl(var(--text-secondary));
 }
 
 .react-autosuggest__input:focus {

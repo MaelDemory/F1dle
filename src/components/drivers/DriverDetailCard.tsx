@@ -57,21 +57,21 @@ export const DriverDetailCard = ({
                         <img
                             src={`data:${detail.logo.mime};base64,${detail.logo.src}`}
                             alt=""
-                            className="mt-1 h-10 w-10 shrink-0 object-contain"
+                            className="mt-1 h-12 w-12 shrink-0 rounded-md border border-border bg-white object-contain p-1.5"
                         />
                     )}
                     <div className="min-w-0">
-                        <p className="text-caption font-medium uppercase tracking-wide text-tertiary">
+                        <p className="text-caption font-semibold uppercase tracking-wide text-secondary">
                             {labels.eyebrow}
                         </p>
-                        <h2 className="mt-1.5 text-title2 text-foreground">{detail.fullName}</h2>
+                        <h2 className="mt-1 break-words text-title2 text-foreground">{detail.fullName}</h2>
                         <p className="mt-1 text-footnote text-secondary">
                             {detail.team ? `${detail.team} · ` : ''}
                             {detail.nationality}
                         </p>
                         {(detail.number || detail.code) && (
                             <div className="mt-3 flex flex-wrap gap-1.5">
-                                {detail.number && <Badge>#{detail.number}</Badge>}
+                                {detail.number && <Badge tone="accent">#{detail.number}</Badge>}
                                 {detail.code && <Badge tone="neutral">{detail.code}</Badge>}
                             </div>
                         )}
@@ -82,18 +82,18 @@ export const DriverDetailCard = ({
                 </Button>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {detail.headline.map((entry) => (
                     <StatCard key={entry.key} label={entry.label} value={entry.value} />
                 ))}
             </div>
 
             {detail.facts.length > 0 && (
-                <dl className="mt-6 divide-y divide-border border-t border-border">
+                <dl className="mt-5 divide-y divide-border border-t-2 border-foreground">
                     {detail.facts.map((entry) => (
                         <div key={entry.key} className="flex items-baseline justify-between gap-4 py-2.5">
-                            <dt className="text-footnote text-tertiary">{entry.label}</dt>
-                            <dd className="text-footnote font-semibold text-foreground">{entry.value}</dd>
+                            <dt className="text-footnote text-secondary">{entry.label}</dt>
+                            <dd className="text-right text-footnote font-semibold tabular-nums text-foreground">{entry.value}</dd>
                         </div>
                     ))}
                 </dl>
@@ -101,7 +101,7 @@ export const DriverDetailCard = ({
 
             {history.length > 0 && (
                 <section className="mt-6">
-                    <p className="text-caption font-medium uppercase tracking-wide text-tertiary">
+                    <p className="text-caption font-semibold uppercase tracking-wide text-secondary">
                         {labels.teamHistory}
                     </p>
                     <ul className="mt-3 flex flex-wrap gap-2">
@@ -120,7 +120,7 @@ export const DriverDetailCard = ({
                                         ) : (
                                             <span
                                                 aria-hidden="true"
-                                                className="text-caption font-semibold text-tertiary"
+                                                className="text-caption font-semibold text-secondary"
                                             >
                                                 {getTeamInitials(teamName)}
                                             </span>

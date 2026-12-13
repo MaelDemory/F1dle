@@ -1,3 +1,4 @@
+import type { DuelDriver } from '../game/higherLower';
 import { Driver, HistoricalDriver, Race, SeasonChampion } from "../types";
 
 const getBaseUrl = () => {
@@ -15,6 +16,8 @@ const getBaseUrl = () => {
 };
 
 const BASE_URL = getBaseUrl();
+
+export const fetchDuelDrivers = (): Promise<DuelDriver[]> => fetchData(`${BASE_URL}/higher-lower`);
 
 export const fetchDrivers = async (): Promise<Driver[]> => {
     const url = `${BASE_URL}/drivers`;

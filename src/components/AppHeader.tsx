@@ -1,279 +1,83 @@
-import React, { ReactNode, useState, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
-import { Gamepad2, Home, Menu, X, Trophy, ChevronDown, Building2, Calendar, TrendingUp, Puzzle } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ChevronDown, CircleHelp, Gamepad2, Settings, Trophy, Users, X } from 'lucide-react';
+import { useGameModes } from '../hooks/useGameModes';
+import { useScrollEdge } from '../hooks/useScrollEdge';
+import { useLanguage } from '../i18n/LanguageContext';
+import { HelpModal } from './HelpModal';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
-import { HelpModal } from './HelpModal';
-import { useLanguage } from '../i18n/LanguageContext';
-import { useScrollEdge } from '../hooks/useScrollEdge';
-import { springFast } from '../lib/motion';
-import { cn } from '../lib/utils';
 
-const DriverHelmetIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4">
-        <path d="M4 14a8 8 0 0 1 16 0v2.5a1.5 1.5 0 0 1-1.5 1.5H16l-1.2 2H11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M8 14.5h9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-        <path d="M7 18H5.5A1.5 1.5 0 0 1 4 16.5V14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M9.5 9.5h3.75" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-    </svg>
-);
-
-type AppHeaderProps = {
-    showHelpButton?: boolean;
-    actions?: ReactNode;
-};
-
-export const AppHeader = ({ showHelpButton = true, actions }: AppHeaderProps) => {
-    const location = useLocation();
+export const AppHeader = () => {
     const { t } = useLanguage();
-    const [showHelpModal, setShowHelpModal] = useState(false);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [playDropdownOpen, setPlayDropdownOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    const { navigation, help, language, close } = t.common;
+    const { pathname } = useLocation();
+    const modes = useGameModes();
+    const inGame = modes.some(mode => mode.to === pathname);
     const scrolled = useScrollEdge();
-
-    const isGamePage = ['/game', '/guess-by-teams', '/fill-the-grid', '/higher-lower', '/constructor-grid', '/connections'].includes(location.pathname);
-
-    const playSubItems = [
-        { to: '/game', label: t.common.navigation.gameClassic, icon: <Gamepad2 className="h-3.5 w-3.5" strokeWidth={2} /> },
-        { to: '/guess-by-teams', label: t.common.navigation.gameByTeams, icon: <Building2 className="h-3.5 w-3.5" strokeWidth={2} /> },
-        { to: '/fill-the-grid', label: t.common.navigation.fillTheGrid, icon: <Calendar className="h-3.5 w-3.5" strokeWidth={2} /> },
-        { to: '/higher-lower', label: t.common.navigation.higherLower, icon: <TrendingUp className="h-3.5 w-3.5" strokeWidth={2} /> },
-        { to: '/constructor-grid', label: t.common.navigation.constructorGrid, icon: <Trophy className="h-3.5 w-3.5" strokeWidth={2} /> },
-        { to: '/connections', label: t.common.navigation.connections, icon: <Puzzle className="h-3.5 w-3.5" strokeWidth={2} /> }
-    ];
-
-    const navItems = [
-        { to: '/drivers', label: t.common.navigation.drivers, icon: <DriverHelmetIcon /> },
-        { to: '/results', label: t.common.navigation.results, icon: <Trophy className="h-4 w-4" strokeWidth={2} /> }
-    ];
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setPlayDropdownOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const navLinkClass = (isActive: boolean) =>
-        cn(
-            'relative flex items-center gap-2 rounded-sm px-3.5 py-2 text-footnote font-medium transition-colors',
-            isActive ? 'text-foreground' : 'text-secondary hover:text-foreground'
-        );
-
-    const activeIndicator = (
-        <motion.span
-            layoutId="nav-active-indicator"
-            transition={springFast}
-            className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-accent"
-        />
-    );
+    const [showHelp, setShowHelp] = useState(false);
+    const [showModes, setShowModes] = useState(false);
+    const switcher = useRef<HTMLButtonElement>(null);
+    const settings = useRef<HTMLDialogElement>(null);
+    const icon = 'hidden h-4 w-4 sm:block';
 
     return (
         <>
-            <HelpModal open={showHelpModal} onClose={() => setShowHelpModal(false)} />
-
-            <header
-                className={cn(
-                    'fixed top-0 left-0 right-0 z-30 transition-[background-color,border-color,box-shadow] duration-200',
-                    'border-b backdrop-blur-xl backdrop-saturate-150',
-                    scrolled ? 'border-border/50 bg-background/70' : 'border-transparent bg-transparent backdrop-blur-none'
-                )}
-            >
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-                    {/* Left — Brand */}
-                    <Link to="/" className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent">
-                            <span className="text-caption font-bold text-accent-foreground">F1</span>
-                        </div>
-                        <span className="text-body font-semibold text-foreground">F1dle</span>
+            <header className={`sticky top-0 z-30 bg-asphalt text-white ${scrolled ? 'shadow-2' : ''}`}>
+                <nav className="mx-auto flex h-12 max-w-[1440px] items-center justify-between px-[4%] text-[13px] font-semibold sm:h-14 sm:justify-start sm:gap-[3vw] sm:text-sm">
+                    <Link to="/" aria-label={navigation.home} className={`h-full items-center sm:mr-2 sm:flex ${pathname === '/' ? 'hidden' : 'flex'}`}>
+                        <span className="h-[14px] w-[21px] -skew-x-[22deg] bg-[repeating-conic-gradient(white_0_25%,transparent_0_50%)] bg-[length:14px_14px] sm:h-[21px] sm:w-[35px]" />
                     </Link>
-
-                    {/* Center — Nav (desktop) */}
-                    <nav className="hidden items-center gap-1 sm:flex">
-                        <Link to="/" className={navLinkClass(location.pathname === '/')}>
-                            <Home className="h-4 w-4" strokeWidth={2} />
-                            {t.common.navigation.home}
-                            {location.pathname === '/' && activeIndicator}
+                    <div className="relative flex h-full" onBlur={event => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) setShowModes(false);
+                    }} onKeyDown={event => {
+                        if (event.key === 'Escape' && showModes) {
+                            setShowModes(false);
+                            switcher.current?.focus();
+                        }
+                    }}>
+                        <Link className="paddock-nav" to="/" aria-current={pathname === '/' ? 'page' : inGame ? 'location' : undefined}>
+                            <Gamepad2 className={icon} />{navigation.game}
                         </Link>
-
-                        {/* Play dropdown */}
-                        <div ref={dropdownRef} className="relative">
-                            <button
-                                type="button"
-                                onClick={() => setPlayDropdownOpen(!playDropdownOpen)}
-                                className={navLinkClass(isGamePage)}
-                            >
-                                <Gamepad2 className="h-4 w-4" strokeWidth={2} />
-                                {t.common.navigation.game}
-                                <ChevronDown className={cn('h-3 w-3 transition-transform', playDropdownOpen && 'rotate-180')} />
-                                {isGamePage && activeIndicator}
-                            </button>
-
-                            <AnimatePresence>
-                                {playDropdownOpen && (
-                                    <motion.div
-                                        initial={{ opacity: 0, scale: 0.95 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.95 }}
-                                        transition={springFast}
-                                        style={{ transformOrigin: 'top left' }}
-                                        className="absolute left-0 top-full mt-2 w-52 rounded-md border border-border bg-surface/85 py-1.5 shadow-2 backdrop-blur-2xl"
-                                    >
-                                        {playSubItems.map((item) => {
-                                            const isActive = location.pathname === item.to;
-
-                                            return (
-                                                <Link
-                                                    key={item.to}
-                                                    to={item.to}
-                                                    onClick={() => setPlayDropdownOpen(false)}
-                                                    className={cn(
-                                                        'flex items-center gap-2.5 px-4 py-2.5 text-footnote font-medium transition-colors',
-                                                        isActive
-                                                            ? 'text-accent'
-                                                            : 'text-secondary hover:bg-surface-raised hover:text-foreground'
-                                                    )}
-                                                >
-                                                    {item.icon}
-                                                    {item.label}
-                                                </Link>
-                                            );
-                                        })}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
-
-                        {navItems.map((item) => {
-                            const isActive = location.pathname === item.to;
-
-                            return (
-                                <Link key={item.to} to={item.to} className={navLinkClass(isActive)}>
-                                    {item.icon}
-                                    {item.label}
-                                    {isActive && activeIndicator}
-                                </Link>
-                            );
-                        })}
-                    </nav>
-
-                    {/* Right — Actions (desktop) */}
-                    <div className="hidden items-center gap-3 sm:flex">
-                        {actions}
-                        <LanguageSwitch />
-                        <ThemeSwitch />
-                        {showHelpButton && (
-                            <button
-                                type="button"
-                                onClick={() => setShowHelpModal(true)}
-                                aria-label={t.common.help}
-                                className="flex h-9 w-9 items-center justify-center rounded-sm border border-border text-footnote font-semibold text-secondary transition-colors hover:bg-surface-raised hover:text-foreground"
-                            >
-                                ?
+                        {pathname !== '/' && (
+                            <button ref={switcher} aria-label={navigation.modes} aria-expanded={showModes}
+                                className="px-1.5 hover:text-[#ff998b]" onClick={() => setShowModes(!showModes)}>
+                                <ChevronDown size={16} className={showModes ? 'rotate-180' : ''} />
                             </button>
                         )}
-                    </div>
-
-                    {/* Mobile — Hamburger */}
-                    <button
-                        type="button"
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        aria-label="Menu"
-                        className="flex h-9 w-9 items-center justify-center rounded-sm border border-border text-secondary transition-colors hover:text-foreground sm:hidden"
-                    >
-                        {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-                    </button>
-                </div>
-
-                {/* Mobile menu */}
-                <AnimatePresence>
-                    {mobileMenuOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={springFast}
-                            className="overflow-hidden border-t border-border/50 bg-background/85 backdrop-blur-2xl sm:hidden"
-                        >
-                            <nav className="flex flex-col gap-0.5 px-4 pb-4 pt-3">
-                                <Link
-                                    to="/"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className={cn(
-                                        'flex items-center gap-3 rounded-md px-3 py-2.5 text-callout font-medium transition-colors',
-                                        location.pathname === '/' ? 'bg-surface-raised text-foreground' : 'text-secondary hover:text-foreground'
-                                    )}
-                                >
-                                    <Home className="h-4 w-4" strokeWidth={2} />
-                                    {t.common.navigation.home}
-                                </Link>
-
-                                <div className="flex items-center gap-3 px-3 py-2.5 text-caption font-medium uppercase tracking-wide text-tertiary">
-                                    <Gamepad2 className="h-4 w-4" strokeWidth={2} />
-                                    {t.common.navigation.game}
-                                </div>
-                                {playSubItems.map((item) => {
-                                    const isActive = location.pathname === item.to;
-
-                                    return (
-                                        <Link
-                                            key={item.to}
-                                            to={item.to}
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className={cn(
-                                                'flex items-center gap-3 rounded-md py-2 pl-10 pr-3 text-callout font-medium transition-colors',
-                                                isActive ? 'bg-surface-raised text-foreground' : 'text-secondary hover:text-foreground'
-                                            )}
-                                        >
-                                            {item.icon}
-                                            {item.label}
-                                        </Link>
-                                    );
-                                })}
-
-                                {navItems.map((item) => {
-                                    const isActive = location.pathname === item.to;
-
-                                    return (
-                                        <Link
-                                            key={item.to}
-                                            to={item.to}
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className={cn(
-                                                'flex items-center gap-3 rounded-md px-3 py-2.5 text-callout font-medium transition-colors',
-                                                isActive ? 'bg-surface-raised text-foreground' : 'text-secondary hover:text-foreground'
-                                            )}
-                                        >
-                                            {item.icon}
-                                            {item.label}
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-                            <div className="mx-4 mb-4 flex items-center gap-3 border-t border-border/50 pt-3">
-                                <LanguageSwitch />
-                                <ThemeSwitch />
-                                {showHelpButton && (
-                                    <button
-                                        type="button"
-                                        onClick={() => { setShowHelpModal(true); setMobileMenuOpen(false); }}
-                                        className="rounded-sm border border-border px-3 py-2 text-footnote font-medium text-secondary transition-colors hover:text-foreground"
-                                    >
-                                        {t.common.help}
-                                    </button>
-                                )}
-                                {actions}
+                        {showModes && (
+                            <div className="absolute left-0 top-full mt-1 w-56 rounded-md border border-border bg-surface p-1 text-foreground shadow-2">
+                                {modes.map(({ to, title, icon: Icon }) => (
+                                    <NavLink key={to} to={to} onClick={() => setShowModes(false)}
+                                        className="flex items-center gap-3 rounded-sm px-3 py-3 hover:bg-background aria-[current=page]:text-accent">
+                                        <Icon size={17} />{title}
+                                    </NavLink>
+                                ))}
                             </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                        )}
+                    </div>
+                    <NavLink to="/drivers" className="paddock-nav"><Users className={icon} />{navigation.drivers}</NavLink>
+                    <NavLink to="/results" className="paddock-nav"><Trophy className={icon} />{navigation.results}</NavLink>
+                    <button className="paddock-nav sm:ml-auto" aria-label={help} onClick={() => setShowHelp(true)}>
+                        <CircleHelp size={17} className={pathname === '/' ? icon : ''} />
+                        <span className={pathname === '/' ? '' : 'hidden sm:inline'}>{help}</span>
+                    </button>
+                    <button className="paddock-nav -mx-2 px-2.5" aria-label={language + ' / ' + t.theme.label} onClick={() => settings.current?.showModal()}>
+                        <Settings size={19} />
+                    </button>
+                </nav>
             </header>
+            <HelpModal open={showHelp} onClose={() => setShowHelp(false)} />
+            <dialog ref={settings} aria-labelledby="preferences" className="m-auto max-w-full rounded-lg bg-surface p-3 sm:p-4 text-foreground shadow-3 backdrop:bg-black/50">
+                <div className="mb-2 flex items-center justify-between">
+                    <h2 id="preferences" className="text-body font-semibold">{language} / {t.theme.label}</h2>
+                    <button className="p-2" aria-label={close} onClick={() => settings.current?.close()}><X size={18} /></button>
+                </div>
+                <div className="flex flex-col items-start gap-3">
+                    <LanguageSwitch />
+                    <ThemeSwitch />
+                </div>
+            </dialog>
         </>
     );
 };

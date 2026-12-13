@@ -80,30 +80,23 @@ export function GuessSearchPanel<T>({
 
     return (
         <Card className="relative z-10">
-            <div className="mx-auto mb-5 flex max-w-3xl items-center justify-between gap-4">
+            <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                    <p className="text-caption font-medium uppercase tracking-wide text-tertiary">
-                        {labels.panel}
-                    </p>
-                    <h2 className="mt-1 text-title3 text-foreground">{labels.heading}</h2>
+                    <p className="sr-only">{labels.panel}</p>
+                    <h2 className="text-title2 text-foreground">{labels.heading}</h2>
                 </div>
-                <div className="shrink-0 rounded-md border border-border bg-surface-raised px-4 py-2.5 text-center">
-                    <p className="text-caption font-medium uppercase tracking-wide text-tertiary">
+                <div className="flex shrink-0 flex-col items-center gap-1 sm:flex-row sm:gap-3">
+                    <p className="text-caption font-semibold uppercase tracking-wide text-secondary">
                         {labels.attempts}
                     </p>
-                    <p className="mt-0.5 text-title3 text-foreground">
-                        {guessCount}/{MAX_ATTEMPTS}
+                    <p className="mr-1 -skew-x-[13deg] rounded-[5px] bg-accent px-3 py-1 font-paddock text-xl font-bold text-accent-foreground">
+                        <span className="block skew-x-[13deg]">{guessCount}/{MAX_ATTEMPTS}</span>
                     </p>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-4">
-                <label
-                    htmlFor="search"
-                    className="block text-center text-caption font-medium uppercase tracking-wide text-tertiary"
-                >
-                    {labels.findDriver}
-                </label>
+            <form onSubmit={handleSubmit} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                <label htmlFor="search" className="sr-only">{labels.findDriver}</label>
                 <SearchField
                     suggestions={suggestions}
                     onSuggestionsFetchRequested={onSuggestionsFetchRequested}
@@ -123,8 +116,8 @@ export function GuessSearchPanel<T>({
                     }}
                 />
 
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                    <Button type="submit" disabled={!canSubmit}>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button type="submit" className="flex-1 md:flex-none" disabled={!canSubmit}>
                         {labels.guess}
                     </Button>
                     <Button type="button" variant="ghost" onClick={onNewRound}>

@@ -43,7 +43,7 @@ type GuessCellProps = {
  *   A tile element, animated only when it belongs to the newest guess.
  */
 export const GuessCell = ({ tile, index, animate }: GuessCellProps) => {
-    const className = `rounded-md border p-2 text-center sm:p-3 ${toneClasses[tile.tone]}`;
+    const className = `grid place-items-center rounded-sm border px-1 py-3 text-center [overflow-wrap:anywhere] ${toneClasses[tile.tone]}`;
     const label = `${tile.content} ${arrowFor(tile.direction)}`.trim();
     const content = <p className="text-caption font-semibold sm:text-footnote">{label}</p>;
 

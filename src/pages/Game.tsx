@@ -33,11 +33,11 @@ export const Game = () => {
     return (
         <PageShell width="lg">
             <PageHeader
-                title={isAllTime ? t.game.allTimeTitle : t.game.title}
-                subtitle={isAllTime ? t.game.allTimeMode : t.game.mode}
+                title={t.welcome.classicTitle}
+                subtitle={isAllTime ? t.game.allTimeTitle : t.game.title}
             />
 
-            <div className="mb-5 flex justify-center">
+            <div className="mb-4 flex">
                 <SegmentedControl<GameMode>
                     value={mode}
                     onChange={handleModeChange}

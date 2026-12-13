@@ -4,8 +4,6 @@ import { cn } from '../../lib/utils';
 
 type PageShellProps = {
     width?: 'sm' | 'md' | 'lg' | 'xl';
-    headerActions?: ReactNode;
-    showHelpButton?: boolean;
     children: ReactNode;
     className?: string;
 };
@@ -17,10 +15,10 @@ const widthClasses = {
     xl: 'max-w-6xl',
 };
 
-export const PageShell = ({ width = 'lg', headerActions, showHelpButton, children, className }: PageShellProps) => (
+export const PageShell = ({ width = 'lg', children, className }: PageShellProps) => (
     <div className="min-h-screen">
-        <AppHeader showHelpButton={showHelpButton} actions={headerActions} />
-        <main className={cn('mx-auto px-4 pb-10 pt-24 sm:px-6', widthClasses[width], className)}>
+        <AppHeader />
+        <main className={cn('mx-auto px-4 pb-10 pt-5 sm:px-6 sm:pt-8', widthClasses[width], className)}>
             {children}
         </main>
     </div>
@@ -33,8 +31,8 @@ type PageHeaderProps = {
 };
 
 export const PageHeader = ({ title, subtitle, className }: PageHeaderProps) => (
-    <header className={cn('mb-8 text-center', className)}>
-        <h1 className="text-title1 text-foreground">{title}</h1>
-        {subtitle && <p className="mx-auto mt-2 max-w-xl text-callout text-secondary">{subtitle}</p>}
+    <header className={cn('mb-5 sm:mb-6', className)}>
+        <h1 className="paddock-heading text-title1 text-foreground">{title}</h1>
+        {subtitle && <p className="mt-2 text-sm sm:text-callout text-secondary">{subtitle}</p>}
     </header>
 );

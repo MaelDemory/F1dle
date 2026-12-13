@@ -11,7 +11,7 @@ type StatCardProps = {
 };
 
 const iconTones = {
-    neutral: 'bg-surface-raised text-secondary',
+    neutral: 'bg-asphalt text-white',
     accent: 'bg-accent/10 text-accent',
     success: 'bg-success/10 text-success',
     warning: 'bg-warning/10 text-warning',
@@ -19,15 +19,15 @@ const iconTones = {
 };
 
 export const StatCard = ({ icon, label, value, sublabel, tone = 'neutral', className }: StatCardProps) => (
-    <div className={cn('flex items-center gap-3 rounded-lg border border-border bg-surface p-4 shadow-1', className)}>
+    <div className={cn('flex items-start gap-2.5 sm:items-center rounded-md border border-border bg-surface px-1.5 py-2.5 min-[360px]:px-2.5 sm:gap-3 sm:p-4 shadow-1', className)}>
         {icon && (
-            <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-md', iconTones[tone])}>
+            <div className={cn('hidden sm:flex h-8 w-8 shrink-0 -skew-x-[13deg] items-center justify-center rounded-[5px] [&>svg]:skew-x-[13deg]', iconTones[tone])}>
                 {icon}
             </div>
         )}
-        <div className="min-w-0">
-            <p className="truncate text-caption font-medium uppercase tracking-wide text-tertiary">{label}</p>
-            <p className="mt-0.5 text-title3 text-foreground">{value}</p>
+        <div className="flex min-w-0 flex-col self-stretch justify-between">
+            <p className="text-caption leading-tight font-medium text-secondary [overflow-wrap:anywhere]">{label}</p>
+            <p className="mt-0.5 tabular-nums text-title2 text-foreground">{value}</p>
             {sublabel && <p className="mt-0.5 text-caption text-tertiary">{sublabel}</p>}
         </div>
     </div>

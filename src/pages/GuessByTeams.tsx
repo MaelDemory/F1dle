@@ -186,11 +186,11 @@ export const GuessByTeams = () => {
     return (
         <PageShell>
             <PageHeader
-                title={isAllTime ? t.guessByTeams.allTimeTitle : t.guessByTeams.currentTitle}
-                subtitle={isAllTime ? t.guessByTeams.allTimeMode : t.guessByTeams.currentMode}
+                title={t.welcome.byTeamsTitle}
+                subtitle={isAllTime ? t.guessByTeams.allTimeTitle : t.guessByTeams.currentTitle}
             />
 
-            <div className="mb-5 flex justify-center">
+            <div className="mb-4 flex">
                 <SegmentedControl<Board>
                     value={board}
                     onChange={handleBoardChange}

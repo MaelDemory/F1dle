@@ -2,7 +2,7 @@ import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
-const cardVariants = cva('rounded-lg border', {
+const cardVariants = cva('rounded-md border', {
     variants: {
         tone: {
             neutral: 'border-border bg-surface shadow-1',

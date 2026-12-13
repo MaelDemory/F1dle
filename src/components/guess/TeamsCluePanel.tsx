@@ -24,22 +24,21 @@ type TeamsCluePanelProps = {
  */
 export const TeamsCluePanel = ({ teams, logos, label, hint }: TeamsCluePanelProps) => (
     <Card>
-        <p className="text-center text-caption font-medium uppercase tracking-wide text-tertiary">
+        <p className="text-title3 text-foreground">
             {label}
         </p>
-        {hint && <p className="mt-1.5 text-center text-footnote text-secondary">{hint}</p>}
-        <div className="mb-4" />
-        <div className="flex flex-wrap justify-center gap-2.5">
+        {hint && <p className="mt-1.5 text-footnote text-secondary">{hint}</p>}
+        <div className="mt-4 flex flex-wrap gap-2.5">
             {teams.map((team, index) => {
                 const record = logos.get(team);
 
                 return (
-                    <Badge key={`${team}-${index}`} tone="neutral" size="md">
+                    <Badge key={`${team}-${index}`} tone="neutral" size="md" className="rounded-sm bg-background py-2">
                         {record?.logo_base64 && (
                             <img
                                 src={`data:${record.logo_mime_type};base64,${record.logo_base64}`}
                                 alt=""
-                                className="h-4 w-4 object-contain"
+                                className="h-6 w-6 object-contain"
                             />
                         )}
                         <span className="font-semibold text-foreground">{team}</span>

@@ -1,75 +1,44 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { AppHeader, Logo } from '../components';
-import { Badge } from '../components/ui';
+import { ArrowRight } from 'lucide-react';
+import { useGameModes } from '../hooks/useGameModes';
+import { AppHeader } from '../components/AppHeader';
 import { useLanguage } from '../i18n/LanguageContext';
-import { staggerContainer, staggerItem, springFast } from '../lib/motion';
-import { Gamepad2, Building2, Calendar, TrendingUp, Trophy, Puzzle, ArrowRight } from 'lucide-react';
+import './WelcomePage.css';
 
 export const WelcomePage = () => {
     const { t } = useLanguage();
 
-    const gameModes = [
-        { to: '/game', icon: Gamepad2, title: t.welcome.classicTitle, description: t.welcome.classicDescription },
-        { to: '/guess-by-teams', icon: Building2, title: t.welcome.byTeamsTitle, description: t.welcome.byTeamsDescription },
-        { to: '/fill-the-grid', icon: Calendar, title: t.welcome.fillTheGridTitle, description: t.welcome.fillTheGridDescription },
-        { to: '/higher-lower', icon: TrendingUp, title: t.welcome.higherLowerTitle, description: t.welcome.higherLowerDescription },
-        { to: '/constructor-grid', icon: Trophy, title: t.welcome.constructorGridTitle, description: t.welcome.constructorGridDescription },
-        { to: '/connections', icon: Puzzle, title: t.welcome.connectionsTitle, description: t.welcome.connectionsDescription },
-    ];
+    const gameModes = useGameModes();
 
     return (
         <div className="min-h-screen">
-            <AppHeader showHelpButton={true} />
-
-            <main className="mx-auto flex min-h-screen max-w-4xl items-center justify-center px-4 pb-10 pt-24 sm:px-6">
-                <motion.section
-                    variants={staggerContainer(0.05)}
-                    initial="hidden"
-                    animate="visible"
-                    className="flex w-full flex-col items-center gap-10 text-center"
-                >
-                    <motion.div variants={staggerItem} className="flex flex-col items-center gap-5">
-                        <Logo className="h-20 w-auto sm:h-24" />
-
-                        <div>
-                            <h1 className="text-display text-foreground">F1dle</h1>
-                            <div className="mx-auto mt-4 h-1 w-14 rounded-full bg-accent" />
-                        </div>
-
-                        <p className="max-w-md text-callout text-secondary">
-                            {t.welcome.tagline}
-                        </p>
-                    </motion.div>
-
-                    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+            <AppHeader />
+            <main className="paddock">
+                <h1 className="paddock-banner">
+                    <span className="sr-only">F1dle</span>
+                    <span className="paddock-tagline">{t.welcome.tagline}</span>
+                </h1>
+                <section className="mx-auto max-w-7xl px-[4%] py-4 min-[540px]:pb-8 min-[540px]:pt-[22px]">
+                    <h2 className="paddock-heading mb-3 text-2xl min-[540px]:mb-[17px] min-[540px]:text-[29px]">
+                        {t.welcome.chooseMode}
+                    </h2>
+                    <div className="grid gap-2 min-[540px]:grid-cols-2 min-[540px]:gap-2.5 min-[715px]:grid-cols-3 min-[861px]:gap-3.5">
                         {gameModes.map(({ to, icon: Icon, title, description }) => (
-                            <motion.div key={to} variants={staggerItem} whileHover={{ y: -2 }} transition={springFast}>
-                                <Link
-                                    to={to}
-                                    className="group flex h-full flex-col items-center gap-4 rounded-lg border border-border bg-surface p-6 text-center shadow-1 transition-colors hover:border-accent/40"
-                                >
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-md bg-surface-raised text-secondary transition-colors group-hover:bg-accent/10 group-hover:text-accent">
-                                        <Icon className="h-6 w-6" strokeWidth={2} />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="text-title3 text-foreground">{title}</h3>
-                                        <p className="mt-2 text-footnote text-secondary">{description}</p>
-                                    </div>
-                                    <span className="inline-flex items-center gap-1.5 text-footnote font-semibold text-accent">
-                                        {t.actions.startGrid}
-                                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-                                    </span>
-                                </Link>
-                            </motion.div>
+                            <Link
+                                key={to}
+                                to={to}
+                                className="paddock-mode group rounded-md border border-border bg-surface shadow-1 transition-colors hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                                <span className="paddock-icon" aria-hidden="true">
+                                    <Icon className="skew-x-[13deg]" size={20} />
+                                </span>
+                                <h3 className="text-[21px] group-hover:text-accent min-[861px]:text-2xl">{title}</h3>
+                                <ArrowRight className="text-accent" size={18} aria-hidden="true" />
+                                <p className="self-start text-footnote text-secondary min-[861px]:text-sm">{description}</p>
+                            </Link>
                         ))}
                     </div>
-
-                    <motion.div variants={staggerItem} className="flex flex-wrap items-center justify-center gap-3">
-                        <Badge>{t.welcome.driverPool}</Badge>
-                        <Badge>{t.welcome.badge}</Badge>
-                    </motion.div>
-                </motion.section>
+                </section>
             </main>
         </div>
     );

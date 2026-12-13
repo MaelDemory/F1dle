@@ -6,7 +6,6 @@ import { Pagination } from '../components';
 import { DriverDetailCard } from '../components/drivers/DriverDetailCard';
 import { currentDriverDetail, historicalDriverDetail } from '../drivers/detail';
 import {
-    Badge,
     Button,
     Card,
     ErrorState,
@@ -17,7 +16,7 @@ import {
     StatCard,
 } from '../components/ui';
 import { useLanguage } from '../i18n/LanguageContext';
-import { Trophy, Users, Flag, Globe, Search } from 'lucide-react';
+import { Trophy, Users, Flag, Globe, Search, ArrowRight } from 'lucide-react';
 import { useHistoricalDrivers } from '../hooks/useHistoricalDrivers';
 import { staggerContainer, staggerItem } from '../lib/motion';
 
@@ -30,7 +29,7 @@ const ITEMS_PER_PAGE = 30;
 const MotionCard = motion.create(Card);
 
 const inputClasses =
-    'w-full rounded-md border border-border bg-surface py-3 pl-11 pr-4 text-callout text-foreground placeholder:text-tertiary outline-none transition focus:border-accent/60 focus:ring-4 focus:ring-accent/10';
+    'w-full rounded-md border border-border bg-surface py-3 pl-11 pr-4 text-callout text-foreground placeholder:text-secondary outline-none transition focus:border-accent/60 focus:ring-4 focus:ring-accent/10';
 
 const selectClasses =
     'rounded-md border border-border bg-surface px-3 py-2 text-footnote font-medium text-secondary outline-none transition focus:border-accent/60';
@@ -53,6 +52,39 @@ const getDriverInitials = (driver: HistoricalDriver) => {
 };
 
 const getDecade = (year: number) => Math.floor(year / 10) * 10;
+
+const DriverStats = ({ driver }: { driver: Driver | HistoricalDriver }) => {
+    const { t: { drivers: labels } } = useLanguage();
+    const current = 'id_driver' in driver;
+    const figures = [
+        [labels.wins, current ? driver.win : driver.totalWins],
+        [labels.titles, current ? driver.world_championship : driver.championships],
+        [labels.points, current ? driver.career_points : driver.totalPoints],
+    ] as const;
+
+    return (
+        <div className="mt-auto">
+            <dl className="my-3 grid grid-cols-[1fr_1fr_1.7fr] gap-1 border-y border-border py-2">
+                {figures.map(([label, value]) => (
+                    <div key={label} className="flex flex-col justify-between">
+                        <dt className="text-caption text-secondary">{label}</dt>
+                        <dd className="font-paddock text-xl font-bold tabular-nums">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div className="flex items-center justify-between gap-2 text-caption text-secondary">
+                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                    <span>{current ? labels.entries : labels.seasons} <b>{current ? driver.entries : driver.seasonsActive}</b></span>
+                    <span>{labels.firstEntry} <b>{current ? driver.first_entry : driver.firstSeason || '—'}</b></span>
+                    {!current && driver.teamsHistory.length > 0 && (
+                        <span>{labels.teamHistory} <b>{driver.teamsHistory.length}</b></span>
+                    )}
+                </div>
+                <ArrowRight size={17} className="shrink-0 text-accent" aria-hidden="true" />
+            </div>
+        </div>
+    );
+};
 
 const Drivers = () => {
     const { t, language } = useLanguage();
@@ -227,7 +259,7 @@ const Drivers = () => {
                 subtitle={isAllTime ? t.drivers.allTimeSubtitle : t.drivers.subtitle}
             />
 
-            <div className="mb-6 flex justify-center">
+            <div className="mb-5 flex">
                 <SegmentedControl<ViewMode>
                     options={[
                         { value: 'current', label: t.drivers.currentGridTab },
@@ -248,7 +280,7 @@ const Drivers = () => {
                     ) : (
                         <div className="space-y-5">
                             {/* Stats row */}
-                            <section className="grid gap-3 sm:grid-cols-3">
+                            <section className="grid grid-cols-3 gap-2 sm:gap-3">
                                 <StatCard icon={<Users className="h-4 w-4" />} label={t.drivers.totalDrivers} value={currentDrivers.length} />
                                 <StatCard icon={<Flag className="h-4 w-4" />} label={t.drivers.teams} value={totalTeams} />
                                 <StatCard icon={<Trophy className="h-4 w-4" />} label={t.drivers.champions} value={totalChampionsCurrent} tone="accent" />
@@ -256,11 +288,12 @@ const Drivers = () => {
 
                             {/* Search */}
                             <div className="relative">
-                                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-tertiary">
+                                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-accent">
                                     <Search className="h-4 w-4" strokeWidth={2} />
                                 </div>
                                 <input
                                     id="driver-search"
+                                    aria-label={t.drivers.searchLabel}
                                     type="text"
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
@@ -275,7 +308,7 @@ const Drivers = () => {
                                     <p className="text-footnote text-secondary">{t.drivers.emptyState}</p>
                                 </Card>
                             ) : (
-                                <motion.section {...gridMotionProps} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                <motion.section {...gridMotionProps} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                                     {filteredCurrentDrivers.map((driver) => {
                                         const teamLogoSrc = getTeamLogoSrc(driver);
 
@@ -284,7 +317,7 @@ const Drivers = () => {
                                                 key={driver.id_driver}
                                                 variants={staggerItem}
                                                 padding="sm"
-                                                className="relative transition-colors hover:bg-surface-raised"
+                                                className="relative flex min-w-0 flex-col transition-colors hover:border-accent"
                                             >
                                                 {/*
                                                   An overlay button rather than a wrapper: <button> cannot
@@ -297,11 +330,11 @@ const Drivers = () => {
                                                     type="button"
                                                     onClick={() => setSelected({ kind: 'current', driver })}
                                                     aria-label={`${driver.surname} ${driver.name} — ${t.drivers.profile}`}
-                                                    className="absolute inset-0 z-10 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                                    className="absolute inset-0 z-10 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                                 />
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex min-w-0 items-start gap-3">
-                                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface-raised p-1.5">
+                                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-1.5">
                                                             {teamLogoSrc ? (
                                                                 <img
                                                                     src={teamLogoSrc}
@@ -309,27 +342,23 @@ const Drivers = () => {
                                                                     className="h-9 w-9 object-contain"
                                                                 />
                                                             ) : (
-                                                                <span className="text-caption font-medium text-tertiary">N/A</span>
+                                                                <Flag className="h-5 w-5 text-accent" aria-hidden="true" />
                                                             )}
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-caption font-medium uppercase tracking-wide text-tertiary">{driver.team}</p>
-                                                            <h2 className="mt-0.5 text-title3 text-foreground">
+                                                            <p className="truncate text-caption font-medium uppercase tracking-wide text-secondary">{driver.team}</p>
+                                                            <h2 className="mt-0.5 break-words text-title3 text-foreground">
                                                                 {driver.surname} {driver.name}
                                                             </h2>
                                                             <p className="mt-0.5 text-footnote text-secondary">{driver.nationality}</p>
                                                         </div>
                                                     </div>
-                                                    <span className="shrink-0 text-footnote font-semibold text-tertiary">#{driver.driver_number}</span>
+                                                    <span className="paddock-icon shrink-0 font-paddock text-lg font-bold">
+                                                        <span className="skew-x-[13deg]">#{driver.driver_number}</span>
+                                                    </span>
                                                 </div>
 
-                                                <div className="mt-4 flex flex-wrap gap-1.5">
-                                                    <Badge tone="success">{t.drivers.wins} {driver.win}</Badge>
-                                                    <Badge tone="accent">{t.drivers.titles} {driver.world_championship}</Badge>
-                                                    <Badge>{t.drivers.entries} {driver.entries}</Badge>
-                                                    <Badge>{t.drivers.firstEntry} {driver.first_entry}</Badge>
-                                                    <Badge>{t.drivers.points} {driver.career_points}</Badge>
-                                                </div>
+                                                <DriverStats driver={driver} />
                                             </MotionCard>
                                         );
                                     })}
@@ -354,7 +383,7 @@ const Drivers = () => {
                                             style={{ width: `${(progress.loaded / progress.total) * 100}%` }}
                                         />
                                     </div>
-                                    <p className="text-caption text-tertiary">
+                                    <p className="text-caption text-secondary">
                                         {progress.loaded}/{progress.total} {t.drivers.loadingProgress}
                                     </p>
                                 </div>
@@ -365,7 +394,7 @@ const Drivers = () => {
                     ) : (
                         <div className="space-y-5">
                             {/* Stats row */}
-                            <section className="grid gap-3 sm:grid-cols-3">
+                            <section className="grid grid-cols-3 gap-2 sm:gap-3">
                                 <StatCard icon={<Users className="h-4 w-4" />} label={t.drivers.totalDrivers} value={historicalDrivers.length} />
                                 <StatCard icon={<Globe className="h-4 w-4" />} label={t.drivers.nationalities} value={totalNationalities} />
                                 <StatCard icon={<Trophy className="h-4 w-4" />} label={t.drivers.champions} value={totalChampionsAllTime} tone="accent" />
@@ -374,11 +403,12 @@ const Drivers = () => {
                             {/* Search + Filters */}
                             <div className="space-y-3">
                                 <div className="relative">
-                                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-tertiary">
+                                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-accent">
                                         <Search className="h-4 w-4" strokeWidth={2} />
                                     </div>
                                     <input
                                         id="driver-search"
+                                        aria-label={t.drivers.searchLabel}
                                         type="text"
                                         value={query}
                                         onChange={(event) => setQuery(event.target.value)}
@@ -390,6 +420,7 @@ const Drivers = () => {
                                 {/* Filter row */}
                                 <div className="flex flex-wrap items-center gap-2">
                                     <select
+                                        aria-label={t.drivers.nationalityFilter}
                                         value={nationalityFilter}
                                         onChange={(e) => setNationalityFilter(e.target.value)}
                                         className={selectClasses}
@@ -401,6 +432,7 @@ const Drivers = () => {
                                     </select>
 
                                     <select
+                                        aria-label={t.drivers.decadeFilter}
                                         value={decadeFilter}
                                         onChange={(e) => setDecadeFilter(e.target.value)}
                                         className={selectClasses}
@@ -449,7 +481,7 @@ const Drivers = () => {
 
                                 {/* Sort row */}
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-caption font-medium uppercase tracking-wide text-tertiary">
+                                    <span className="text-caption font-medium uppercase tracking-wide text-secondary">
                                         {t.drivers.sortBy}
                                     </span>
                                     {(['wins', 'points', 'seasons'] as SortField[]).map((field) => {
@@ -488,13 +520,13 @@ const Drivers = () => {
                                 </Card>
                             ) : (
                                 <>
-                                    <motion.section {...gridMotionProps} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                    <motion.section {...gridMotionProps} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                                         {paginatedHistorical.map((driver) => (
                                             <MotionCard
                                                 key={driver.driverId}
                                                 variants={staggerItem}
                                                 padding="sm"
-                                                className="relative transition-colors hover:bg-surface-raised"
+                                                className="relative flex min-w-0 flex-col transition-colors hover:border-accent"
                                             >
                                                 {/*
                                                   An overlay button rather than a wrapper: <button> cannot
@@ -507,49 +539,30 @@ const Drivers = () => {
                                                     type="button"
                                                     onClick={() => setSelected({ kind: 'historical', driver })}
                                                     aria-label={`${driver.givenName} ${driver.familyName} — ${t.drivers.profile}`}
-                                                    className="absolute inset-0 z-10 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                                    className="absolute inset-0 z-10 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                                 />
 
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex min-w-0 items-start gap-3">
-                                                        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md border border-border bg-surface-raised">
-                                                            <span className="text-footnote font-semibold text-secondary">
-                                                                {getDriverInitials(driver)}
-                                                            </span>
-                                                            {driver.permanentNumber && (
-                                                                <span className="text-caption text-tertiary">
-                                                                    #{driver.permanentNumber}
-                                                                </span>
-                                                            )}
+                                                        <div className="paddock-icon shrink-0 font-paddock text-lg font-bold">
+                                                            <span className="skew-x-[13deg]">{getDriverInitials(driver)}</span>
                                                         </div>
                                                         <div className="min-w-0 flex-1">
-                                                            <p className="truncate text-caption font-medium uppercase tracking-wide text-tertiary">
-                                                                {driver.lastTeam ?? driver.nationality}
-                                                            </p>
+                                                            {driver.lastTeam && (
+                                                                <p className="truncate text-caption font-medium uppercase tracking-wide text-secondary">{driver.lastTeam}</p>
+                                                            )}
                                                             <h2 className="mt-0.5 break-words text-title3 text-foreground">
                                                                 {driver.givenName} {driver.familyName}
                                                             </h2>
-                                                            <p className="mt-0.5 truncate text-footnote text-secondary">{driver.nationality}</p>
+                                                            <p className="mt-0.5 text-footnote text-secondary">
+                                                                {driver.permanentNumber && `#${driver.permanentNumber} · `}
+                                                                {driver.nationality}
+                                                            </p>
                                                         </div>
                                                     </div>
                                                 </div>
 
-                                                <div className="mt-4 flex flex-wrap gap-1.5">
-                                                    <Badge tone="success">{t.drivers.wins} {driver.totalWins}</Badge>
-                                                    <Badge tone="accent">{t.drivers.titles} {driver.championships}</Badge>
-                                                    <Badge>{t.drivers.seasons} {driver.seasonsActive}</Badge>
-                                                    <Badge>{t.drivers.firstEntry} {driver.firstSeason || '—'}</Badge>
-                                                    <Badge>{t.drivers.points} {driver.totalPoints}</Badge>
-                                                </div>
-
-                                                {driver.teamsHistory.length > 0 && (
-                                                    <p className="mt-3 text-caption text-tertiary">
-                                                        {t.drivers.teamHistory}{' '}
-                                                        <span className="font-semibold text-secondary">
-                                                            {driver.teamsHistory.length}
-                                                        </span>
-                                                    </p>
-                                                )}
+                                                <DriverStats driver={driver} />
                                             </MotionCard>
                                         ))}
                                     </motion.section>

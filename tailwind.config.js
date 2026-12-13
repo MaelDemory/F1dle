@@ -18,6 +18,7 @@ module.exports = {
     },
     extend: {
       colors: {
+        asphalt: "#202127",
         background: "hsl(var(--background) / <alpha-value>)",
         surface: {
           DEFAULT: "hsl(var(--surface) / <alpha-value>)",
@@ -52,6 +53,9 @@ module.exports = {
         1: "var(--shadow-1)",
         2: "var(--shadow-2)",
         3: "var(--shadow-3)",
+      },
+      fontFamily: {
+        paddock: ['"Barlow Condensed"', '"Arial Narrow"', 'sans-serif'],
       },
       fontSize: {
         display: ["3.5rem", { lineHeight: "1.05", letterSpacing: "-0.021em", fontWeight: "700" }],

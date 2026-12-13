@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { Card } from './Card';
 import { Button } from './Button';
 
@@ -10,13 +11,18 @@ type ErrorStateProps = {
 };
 
 export const ErrorState = ({ title, message, retryLabel, onRetry }: ErrorStateProps) => (
-    <Card tone="danger" padding="lg" className="text-center">
-        <p className="text-callout font-semibold text-danger">{title}</p>
-        {message && <p className="mx-auto mt-2 max-w-2xl text-footnote text-secondary">{message}</p>}
-        {onRetry && retryLabel && (
-            <Button variant="secondary" size="sm" className="mt-5" onClick={onRetry}>
-                {retryLabel}
-            </Button>
-        )}
+    <Card role="alert" className="flex items-start gap-4">
+        <span className="paddock-icon shrink-0" aria-hidden="true">
+            <AlertTriangle size={19} className="skew-x-[13deg]" />
+        </span>
+        <div>
+            <p className="text-title2 text-foreground">{title}</p>
+            {message && <p className="mt-2 text-sm text-secondary">{message}</p>}
+            {onRetry && retryLabel && (
+                <Button size="sm" className="mt-4" onClick={onRetry}>
+                    {retryLabel}
+                </Button>
+            )}
+        </div>
     </Card>
 );

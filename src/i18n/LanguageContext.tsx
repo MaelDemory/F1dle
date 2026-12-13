@@ -18,6 +18,7 @@ type TranslationTree = {
         navigation: {
             home: string;
             game: string;
+            modes: string;
             gameClassic: string;
             gameByTeams: string;
             fillTheGrid: string;
@@ -30,6 +31,7 @@ type TranslationTree = {
     };
     welcome: {
         tagline: string;
+        chooseMode: string;
         driverPool: string;
         badge: string;
         title: string;
@@ -171,30 +173,23 @@ type TranslationTree = {
     };
     higherLower: {
         title: string;
-        mode: string;
         loading: string;
         higher: string;
         lower: string;
         streak: string;
         bestStreak: string;
         gameOver: string;
-        finalStreak: string;
-        newGame: string;
-        stats: {
-            totalWins: string;
-            totalPoints: string;
-            championships: string;
-            seasonsActive: string;
-            firstSeason: string;
-            lastSeason: string;
-            careerPoints: string;
-            entries: string;
-            wins: string;
-            titles: string;
-            poles: string;
-            fastestLaps: string;
-            podiums: string;
-        };
+        start: string;
+        settings: string;
+        category: string;
+        era: string;
+        mixedHint: string;
+        correct: string;
+        unavailable: string;
+        levels: string[];
+        stats: { wins: string; podiums: string; poles: string; entries: string; mixed: string };
+        eras: { current: string; modern: string; all: string };
+        question: (name: string, value: number) => string;
     };
     constructorGrid: {
         title: string;
@@ -330,6 +325,7 @@ export const translations: Record<Language, TranslationTree> = {
             navigation: {
                 home: 'Home',
                 game: 'Play',
+                modes: 'Game modes',
                 gameClassic: 'Classic',
                 gameByTeams: 'By Teams',
                 fillTheGrid: 'Fill the Grid',
@@ -342,6 +338,7 @@ export const translations: Record<Language, TranslationTree> = {
         },
         welcome: {
             tagline: 'Formula One guessing game',
+            chooseMode: 'Choose your game mode',
             driverPool: 'Driver pool',
             badge: 'Six tries. One driver.',
             title: 'Guess the hidden F1 driver like a real Wordle run.',
@@ -354,9 +351,9 @@ export const translations: Record<Language, TranslationTree> = {
             fillTheGridTitle: 'Fill the Grid',
             fillTheGridDescription: 'Name the F1 World Champion for every season, from 2025 back to 1950.',
             higherLowerTitle: 'Higher/Lower',
-            higherLowerDescription: 'Compare two drivers stats and guess higher or lower. Chain your streak.',
+            higherLowerDescription: 'Compare two drivers’ stats and guess higher or lower.',
             constructorGridTitle: 'Constructor Grid',
-            constructorGridDescription: 'Name every F1 Constructor Champion from the first season to today.',
+            constructorGridDescription: 'Find the team each F1 world champion drove for in their title season.',
             connectionsTitle: 'Connections',
             connectionsDescription: 'Find groups of four items that share a common F1 link.',
             boardTitle: 'How the board reads',
@@ -411,7 +408,7 @@ export const translations: Record<Language, TranslationTree> = {
             roundComplete: 'Round complete',
             nextDriver: 'Submit your next driver',
             findDriver: 'Find a driver',
-            placeholder: 'Type a driver surname or full name',
+            placeholder: 'Type a driver name',
             duplicateGuess: 'You already played that driver. Try a different guess.',
             invalidGuess: 'Pick a driver from the suggestion list before submitting.',
             chooseDriver: 'Choose a driver and read the board after each submission.',
@@ -482,38 +479,31 @@ export const translations: Record<Language, TranslationTree> = {
             careerStats: 'Career stats'
         },
         higherLower: {
-            title: 'Higher or Lower?',
-            mode: 'Stat Duel',
-            loading: 'Shuffling the paddock',
+            title: 'Guess whether the second driver has more or fewer. The closer the scores, the harder the duel.',
+            loading: 'Preparing the grid',
             higher: 'Higher',
             lower: 'Lower',
             streak: 'Streak',
             bestStreak: 'Best',
-            gameOver: 'Game Over',
-            finalStreak: 'Final streak',
-            newGame: 'New Duel',
-            stats: {
-                totalWins: 'Wins',
-                totalPoints: 'Points',
-                championships: 'Titles',
-                seasonsActive: 'Seasons',
-                firstSeason: 'First season',
-                lastSeason: 'Last season',
-                careerPoints: 'Career points',
-                entries: 'Entries',
-                wins: 'Wins',
-                titles: 'Titles',
-                poles: 'Poles',
-                fastestLaps: 'Fastest laps',
-                podiums: 'Podiums',
-            },
+            gameOver: 'Game over',
+            start: 'Start a duel',
+            settings: 'Change settings',
+            category: 'Career stat',
+            era: 'Driver era',
+            mixedHint: 'The stat changes after each correct answer.',
+            correct: 'Correct!',
+            unavailable: 'Not enough data for a duel.',
+            levels: ['Easy', 'Intermediate', 'Hard', 'Expert', 'Legend'],
+            stats: { wins: 'Wins', podiums: 'Podiums', poles: 'Pole positions', entries: 'Grands Prix', mixed: 'Mixed' },
+            eras: { current: 'Current grid', modern: 'Since 2000', all: 'All eras' },
+            question: (name, value) => `Is ${name}’s total higher or lower than ${value}?`,
         },
         constructorGrid: {
-            title: 'Name every Constructor Champion.',
+            title: 'Which team did the drivers’ champion race for?',
             mode: 'Constructor Grid',
             loading: 'Loading constructors',
             placeholder: 'Type a constructor name',
-            currentYear: 'Constructor Champion',
+            currentYear: 'World champion’s team',
             found: 'Correct! Moving to the next year.',
             wrong: 'Wrong constructor. Try again!',
             hint: 'Hint',
@@ -524,7 +514,7 @@ export const translations: Record<Language, TranslationTree> = {
             scoreSkips: 'Skips',
             scoreErrors: 'Errors',
             gameComplete: 'Grid complete!',
-            gameCompleteDescription: 'You went through all F1 constructors championship seasons.',
+            gameCompleteDescription: 'You’ve covered every title season.',
             resetGame: 'Start over',
             driverChampion: 'Driver champion',
             winsThisSeason: 'Wins that season',
@@ -564,7 +554,7 @@ export const translations: Record<Language, TranslationTree> = {
             loadingLabel: 'Loading drivers',
             subtitle: 'Explore the full paddock and compare the field before jumping back into the grid.',
             searchLabel: 'Search the grid',
-            searchPlaceholder: 'Search by driver, team, or nationality',
+            searchPlaceholder: 'Driver, team or nationality',
             loadingError: 'The drivers list could not be loaded from the API.',
             totalDrivers: 'Total drivers',
             teams: 'Teams',
@@ -640,6 +630,7 @@ export const translations: Record<Language, TranslationTree> = {
             navigation: {
                 home: 'Accueil',
                 game: 'Jouer',
+                modes: 'Modes de jeu',
                 gameClassic: 'Classique',
                 gameByTeams: 'Par écuries',
                 fillTheGrid: 'Remplir la grille',
@@ -651,24 +642,25 @@ export const translations: Record<Language, TranslationTree> = {
             }
         },
         welcome: {
-            tagline: 'Jeu de devinette Formule 1',
+            tagline: 'Le jeu de devinettes F1',
+            chooseMode: 'Choisis ton mode de jeu',
             driverPool: 'Liste des pilotes',
             badge: 'Six essais. Un pilote.',
             title: 'Devine le pilote de F1 en fonction de ses stats.',
             description: 'Choisis un pilote, valide ta tentative et analyse les statistiques. Le vert indique une correspondance exacte, le rouge une information incorrecte, et les flèches t\'aident pour les stats.',
             ctaHint: 'Inspiré de Wordle, pensé pour la F1.',
             classicTitle: 'Classique',
-            classicDescription: 'Devine le pilote grâce à ses stats : équipe, nationalité, victoires, titres et plus.',
+            classicDescription: 'Devine le pilote mystère grâce à ses statistiques.',
             byTeamsTitle: 'Par écuries',
-            byTeamsDescription: 'Identifie le pilote à partir des écuries pour lesquelles il a couru.',
-            fillTheGridTitle: 'Remplir la grille',
-            fillTheGridDescription: 'Nomme le Champion du Monde F1 pour chaque saison, de 2025 jusqu\'en 1950.',
-            higherLowerTitle: 'Plus/Moins',
-            higherLowerDescription: 'Compare les stats de deux pilotes et devine plus haut ou plus bas. Fais grimper ta série.',
-            constructorGridTitle: 'Grille Constructeurs',
-            constructorGridDescription: 'Nomme chaque champion constructeur F1 depuis la première saison.',
+            byTeamsDescription: 'Retrouve un pilote à partir de ses écuries successives.',
+            fillTheGridTitle: 'Grille des pilotes',
+            fillTheGridDescription: 'Retrouve le champion du monde de chaque saison depuis 1950.',
+            higherLowerTitle: 'Plus ou moins',
+            higherLowerDescription: 'Compare les statistiques de deux pilotes.',
+            constructorGridTitle: 'Constructeurs',
+            constructorGridDescription: 'Retrouve l’écurie du pilote champion du monde de chaque saison.',
             connectionsTitle: 'Connexions',
-            connectionsDescription: 'Trouve des groupes de quatre éléments qui partagent un lien F1.',
+            connectionsDescription: 'Regroupe les indices par quatre selon leur point commun.',
             boardTitle: 'Comment lire la grille',
             boardLogic: 'Logique Wordle',
             boardLabels: {
@@ -721,7 +713,7 @@ export const translations: Record<Language, TranslationTree> = {
             roundComplete: 'Manche terminée',
             nextDriver: 'Soumets ton prochain pilote',
             findDriver: 'Trouver un pilote',
-            placeholder: 'Saisis un nom ou prénom de pilote',
+            placeholder: 'Saisis un nom de pilote',
             duplicateGuess: 'Tu as déjà joué ce pilote. Essaie une autre proposition.',
             invalidGuess: 'Choisis un pilote dans la liste d\'autocomplétion avant de valider.',
             chooseDriver: 'Choisis un pilote puis lis la grille après chaque tentative.',
@@ -792,38 +784,31 @@ export const translations: Record<Language, TranslationTree> = {
             careerStats: 'Stats de carrière'
         },
         higherLower: {
-            title: 'Plus haut ou plus bas ?',
-            mode: 'Duel de stats',
-            loading: 'Préparation du paddock',
-            higher: 'Plus haut',
-            lower: 'Plus bas',
+            title: 'Devine si le deuxième pilote a fait plus ou moins. Les écarts se resserrent au fil de ta série.',
+            loading: 'Préparation de la grille',
+            higher: 'Plus',
+            lower: 'Moins',
             streak: 'Série',
             bestStreak: 'Record',
             gameOver: 'Partie terminée',
-            finalStreak: 'Série finale',
-            newGame: 'Nouveau duel',
-            stats: {
-                totalWins: 'Victoires',
-                totalPoints: 'Points',
-                championships: 'Titres',
-                seasonsActive: 'Saisons',
-                firstSeason: '1ère saison',
-                lastSeason: 'Dernière saison',
-                careerPoints: 'Points en carrière',
-                entries: 'Participations',
-                wins: 'Victoires',
-                titles: 'Titres',
-                poles: 'Poles',
-                fastestLaps: 'Meilleurs tours',
-                podiums: 'Podiums',
-            },
+            start: 'Lancer le duel',
+            settings: 'Changer les réglages',
+            category: 'Statistique en carrière',
+            era: 'Époque des pilotes',
+            mixedHint: 'La statistique change après chaque bonne réponse.',
+            correct: 'Bien joué !',
+            unavailable: 'Données insuffisantes pour un duel.',
+            levels: ['Facile', 'Intermédiaire', 'Difficile', 'Expert', 'Légende'],
+            stats: { wins: 'Victoires', podiums: 'Podiums', poles: 'Pole positions', entries: 'Grands Prix', mixed: 'Mixte' },
+            eras: { current: 'Grille actuelle', modern: 'Depuis 2000', all: 'Toute l’histoire' },
+            question: (name, value) => `Le total de ${name} est-il supérieur ou inférieur à ${value} ?`,
         },
         constructorGrid: {
-            title: 'Nomme chaque champion constructeur.',
+            title: 'Pour quelle écurie courait le pilote champion du monde ?',
             mode: 'Grille Constructeurs',
             loading: 'Chargement des constructeurs',
             placeholder: 'Saisis un nom d\'écurie',
-            currentYear: 'Champion Constructeur',
+            currentYear: 'Écurie du champion',
             found: 'Correct ! Passage à l\'année suivante.',
             wrong: 'Mauvaise écurie. Réessaie !',
             hint: 'Indice',
@@ -834,7 +819,7 @@ export const translations: Record<Language, TranslationTree> = {
             scoreSkips: 'Passés',
             scoreErrors: 'Erreurs',
             gameComplete: 'Grille complète !',
-            gameCompleteDescription: 'Tu as parcouru toutes les saisons du championnat constructeurs.',
+            gameCompleteDescription: 'Tu as parcouru toutes les saisons du championnat pilotes.',
             resetGame: 'Recommencer',
             driverChampion: 'Champion pilote',
             winsThisSeason: 'Victoires cette saison',
@@ -874,7 +859,7 @@ export const translations: Record<Language, TranslationTree> = {
             loadingLabel: 'Chargement des pilotes',
             subtitle: 'Explore tout le paddock et compare la grille avant de revenir sur la partie.',
             searchLabel: 'Rechercher dans la grille',
-            searchPlaceholder: 'Chercher par pilote, équipe ou nationalité',
+            searchPlaceholder: 'Pilote, équipe ou nationalité',
             loadingError: 'La liste des pilotes n\'a pas pu être chargée depuis l\'API.',
             totalDrivers: 'Nombre de pilotes',
             teams: 'Équipes',

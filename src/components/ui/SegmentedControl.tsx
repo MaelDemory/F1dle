@@ -25,17 +25,18 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
                     <button
                         key={option.value}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={(event) => onChange(option.value, event.currentTarget)}
                         className={cn(
-                            'relative rounded-sm px-4 py-1.5 text-footnote font-semibold transition-colors',
-                            isActive ? 'text-foreground' : 'text-tertiary hover:text-secondary'
+                            'relative rounded-sm px-3 py-2 sm:px-4 text-footnote font-semibold transition-colors',
+                            isActive ? 'text-white' : 'text-secondary hover:text-foreground'
                         )}
                     >
                         {isActive && (
                             <motion.span
                                 layoutId={layoutId}
                                 transition={spring}
-                                className="absolute inset-0 rounded-sm bg-surface-raised shadow-1"
+                                className="absolute inset-0 rounded-sm bg-asphalt shadow-1 dark:bg-accent"
                             />
                         )}
                         <span className="relative">{option.label}</span>

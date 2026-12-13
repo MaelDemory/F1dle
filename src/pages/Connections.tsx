@@ -290,9 +290,9 @@ export const Connections = () => {
             if (shakeItems.includes(item)) {
                 return 'border-danger/50 bg-danger/10 text-foreground';
             }
-            return 'border-accent/60 bg-accent/10 text-foreground';
+            return 'border-accent bg-accent/10 text-foreground ring-1 ring-accent';
         }
-        return 'border-border bg-surface text-foreground hover:bg-surface-raised';
+        return 'border-border bg-surface text-foreground shadow-1 hover:border-accent';
     };
 
     const mistakesDots = useMemo(() => {
@@ -300,7 +300,7 @@ export const Connections = () => {
             <span
                 key={i}
                 className={cn(
-                    'inline-block h-2.5 w-2.5 rounded-full transition-colors',
+                    'inline-block h-3 w-2 -skew-x-[22deg] transition-colors',
                     i < gameState.mistakes ? 'bg-danger' : 'bg-border'
                 )}
             />
@@ -310,7 +310,7 @@ export const Connections = () => {
     return (
         <PageShell width="sm">
             <Confetti active={showConfetti} />
-            <PageHeader title={t.connections.title} subtitle={t.connections.mode} />
+            <PageHeader title={t.welcome.connectionsTitle} subtitle={t.connections.title} />
 
             {/* Top bar */}
             <div className="mb-4 flex items-center justify-between">
@@ -394,11 +394,11 @@ export const Connections = () => {
             {/* Item grid */}
             {!isGameOver && !isComplete && (
                 <>
-                    <p className="mb-3 text-center text-caption font-medium uppercase tracking-wide text-tertiary">
+                    <p className="mb-3 text-title3 text-foreground">
                         {t.connections.selectItems}
                     </p>
 
-                    <div className="mb-4 grid grid-cols-4 gap-2">
+                    <div className="mb-4 grid grid-cols-4 gap-1 min-[375px]:gap-2">
                         {gameState.remainingItems.map((item) => {
                             const isSelected = selectedItems.includes(item);
                             const isShaking = shakeItems.includes(item);
@@ -414,7 +414,7 @@ export const Connections = () => {
                                     whileTap={revealingGroup ? undefined : { scale: 0.97 }}
                                     transition={{ ...spring, scale: springFast }}
                                     className={cn(
-                                        'flex items-center justify-center rounded-md border px-1.5 py-3 text-center text-caption font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
+                                        'flex min-h-14 min-w-0 items-center justify-center rounded-sm border px-1 py-2 text-center font-paddock text-[13px] min-[375px]:text-sm font-bold leading-tight [overflow-wrap:anywhere] min-[400px]:text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
                                         getTileClasses(item),
                                         isShaking && 'animate-[shake_0.5s_ease-in-out]',
                                         revealingGroup ? 'cursor-default' : 'cursor-pointer'

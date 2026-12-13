@@ -33,7 +33,7 @@ export const GuessVerdictList = ({ rows, label }: GuessVerdictListProps) => {
 
     return (
         <Card>
-            <p className="mb-4 text-center text-caption font-medium uppercase tracking-wide text-tertiary">
+            <p className="mb-4 text-title3 text-foreground">
                 {label}
             </p>
             <div className="space-y-2">
