@@ -7,6 +7,8 @@ React interface for **F1dle**, a Formula 1 guessing game inspired by Wordle.
 This repository holds the frontend only. The Laravel API lives in a separate
 repository: **[MaelDemory/F1dle-API](https://github.com/MaelDemory/F1dle-API)**.
 
+![F1dle preview](docs/images/f1dle.png)
+
 ## Game modes
 
 | Mode | Route |
